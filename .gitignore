@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# YOLO weights (downloaded on demand by ultralytics)
+yolov8n.pt
+yolov8*.pt
+
+# Logs
+*.log
+runs/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Recordings
+*.mp4
+*.avi
+*.mov
