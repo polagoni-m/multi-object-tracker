@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/polagoni-m/multi-object-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/polagoni-m/multi-object-tracker/actions/workflows/ci.yml)
 
-> A from-scratch real-time multi-object tracking system: YOLOv8 detection + custom Kalman Filter motion model + Hungarian algorithm assignment. No off-the-shelf trackers. **Throughput: 5.9 – 8.9 FPS on CPU.**
+> A from-scratch real-time multi-object tracking system: YOLOv8 detection + OpenCV Kalman filter (`cv2.KalmanFilter`) with a hand-set constant-velocity model + Hungarian algorithm assignment. No off-the-shelf trackers. **Throughput: 5.9 – 8.9 FPS on CPU.**
 
 **Course:** CS 5330 — Pattern Recognition & Computer Vision (Spring 2026, Northeastern University)
 **Authors:** Mayank Goud Polagoni · Kushwanth Vellanki
@@ -19,7 +19,7 @@ A complete tracking-by-detection pipeline running in real time on a webcam feed:
 4. **Update** matched tracks, create new tracks for unmatched detections, delete tracks that have been missing for too long
 5. **Visualize** ID-stable bounding boxes, motion trajectories, and Kalman predictions overlaid on the live video
 
-The instructor required an "original contribution" — so instead of using SORT or DeepSORT, we wrote the entire data association layer ourselves, including the Kalman Filter implementation.
+The instructor required an "original contribution" — so instead of using SORT or DeepSORT, we wrote the entire data association layer ourselves, and set up the constant-velocity motion model (state, transition, measurement and noise matrices) for OpenCV's `cv2.KalmanFilter`.
 
 ---
 
@@ -64,7 +64,7 @@ The instructor required an "original contribution" — so instead of using SORT 
 | FPS (2 persons) | 6.14 – 7.57 (mean ~6.8) |
 | Detector | YOLOv8n (nano variant for speed) |
 | Cost functions supported | IoU **and** Euclidean distance |
-| Built-from-scratch components | Kalman Filter, Hungarian-based association, track lifecycle |
+| Built-from-scratch components | Hungarian-based association, track lifecycle, constant-velocity model for `cv2.KalmanFilter` |
 | External tracker libraries used | **None** — no SORT, no DeepSORT |
 
 ---
@@ -98,19 +98,18 @@ YOLOv8n weights are downloaded automatically by `ultralytics` on first run.
 ### Run the tracker
 
 ```bash
-cd src
-python main.py
+python -m src.main    # run from the repository root
 ```
 
-A webcam window appears with live tracking overlay. Press **`q`** to quit.
+Needs a webcam (device 0). A window appears with live tracking overlay. Press **`q`** to quit.
 
 ### Switch matching strategy
 
 In `main.py`:
 
 ```python
-use_iou = True    # IoU-based matching (default)
-use_iou = False   # Euclidean distance-based matching
+tracker = MultiObjectTracker(..., use_iou=False)   # Euclidean distance-based matching (used in main.py)
+tracker = MultiObjectTracker(..., use_iou=True)    # IoU-based matching
 ```
 
 ---
