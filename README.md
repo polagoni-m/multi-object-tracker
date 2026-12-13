@@ -1,5 +1,7 @@
 # Multi-Object Tracker — Real-Time Tracking with Custom Data Association
 
+[![CI](https://github.com/polagoni-m/multi-object-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/polagoni-m/multi-object-tracker/actions/workflows/ci.yml)
+
 > A from-scratch real-time multi-object tracking system: YOLOv8 detection + custom Kalman Filter motion model + Hungarian algorithm assignment. No off-the-shelf trackers. **Throughput: 5.9 – 8.9 FPS on CPU.**
 
 **Course:** CS 5330 — Pattern Recognition & Computer Vision (Spring 2026, Northeastern University)
@@ -140,6 +142,27 @@ use_iou = False   # Euclidean distance-based matching
 | 5 | Real-time FPS analysis | 5.9 – 8.9 FPS on CPU |
 
 See `report/Final_Project_Report.pdf` for details.
+
+---
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest            # run from the repository root
+```
+
+The suite runs on CPU in a few seconds and needs no webcam or YOLO weights: the
+detector is exercised through a scripted stand-in for `ultralytics`, so the
+tests cover this repo's code downstream of the detector.
+
+- `tests/test_geometry.py`: IoU and box centers (hand-computed overlaps, degenerate boxes)
+- `tests/test_kalman.py`: the constant-velocity Kalman filter against hand-computed predict/update values and an independent NumPy reference filter
+- `tests/test_association.py`: cost matrices, Hungarian assignment (including a case where greedy matching is wrong), IoU and distance gating, and track birth/deletion
+- `tests/test_sequence.py`: synthetic multi-object sequences with known ground truth (occlusion, late entry and exit, crossing paths) checked for zero ID switches
+- `tests/test_pipeline.py`: detector post-processing, drawing, and the main detect → track → draw loop with a fake camera
+
+CI (GitHub Actions) runs `ruff` (error-level rules only) and `pytest` on Python 3.10 and 3.12.
 
 ---
 
